@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Block-local AND circuits for one full Keccak-f[1600] round: exact dichotomy, only the trivial partition admits, 1600 gates",
+  "claim": "Exact block-local AND frontier for one full Keccak-f[1600] round (theta-rho-pi-chi-iota), closing the stated limitation of merged #1380. Bits are (x,y,z) in ZMod 5 x ZMod 5 x ZMod 64 over ZMod 2. The chi-input wire after theta/rho/pi is B A x y z = ap A (x+3y) x (z - rn (x+3y) x), where ap is the theta bit A(u,v,w) + C(u-1,w) + C(u+1,w-1) with C the column parity and rn the rho offset table; the round output is out rc o A = B_o + B_{o+2} + B_{o+1} B_{o+2} + iota, i.e. the chi bit B_o + (1+B_{o+1}) B_{o+2} plus the round-constant bit rc on lane (0,0), for an arbitrary rc. A block-local circuit for a partition block of the 1600 input bits consists of m AND gates, each a product of two affine combinations of input bits and strictly earlier gates, each gate function depending only on input bits inside a single block, with affine readout (XOR/NOT/constants/fanout free). Selected theorem Contribution.result (Lean 4.36.0, dependencies: none; axioms propext, Classical.choice, Quot.sound): for every rc, such a circuit exists if and only if the partition is trivial (every two bits lie in one block) and 1600 <= m; the root statement also anchors the chi layer to the pinned EthLib chi bit formula over EthLib.Cryptography.Hash.Keccak.State/chi. Mechanism: the second-difference probe of an output at a bit pair (i,j) equals cf o i j from the theta supports of the two chi wires; for every lane column X and phase Y, every bit of column X-1 at slice t and every bit of column X+2 at slice t+delta(X,Y) have cf = 1 for a suitable output, so they must share a block, and the delta shifts have odd differences in every column, connecting all slices and columns: theta diffusion destroys every nontrivial locality, unlike the chi layer alone where slice/plane locality is free at 1600 gates (#1380). The 1600 lower bound is by private monomial pairs: a 25-lane table plus z-translation gives, for each output, a probe pair isolating exactly that output, so m gates span at most m probe dimensions. Impossibility and the lower bound hold even for arbitrary block-local gate functions in the readout span; the construction uses genuine AND gates B_{o+1} B_{o+2}, one per output. Python-verified independently: forced-pair graph on 1600 bits has one component, private pairs exist for all 25 lanes, delta tables and random-state construction checks; 240,175 checks, FAILS 0.",
+  "novelty": "Merged #1380 proves the chi-layer block-local dichotomy (5n gates iff row-respecting) and states in its Limitations, verbatim: 'The model is one chi layer over n abstract rows with affine readout; theta/rho/pi/iota and multi-round composition are outside scope'. This submission closes exactly that gap for one full round: with theta/rho/pi/iota included, the dichotomy collapses to the trivial partition only, at exactly 1600 gates, for every round constant. Differentiator in one sentence: #1380 prices the chi layer where slice and plane locality are free, while here theta's column-parity diffusion forces every nontrivial partition to be impossible at any gate count, which is a new classification of partitions for the composed round, not another chi frontier. Collision recheck 2026-12-16: 432 credited artifact slugs on research, all 399 open PR titles and the 1500 most recent closed PR titles scanned for block-local/locality/partition/full-round/theta; the only block-local result is #1380 itself (chi only). Nearest neighbours are chi-only partition results (open #2075 cut-bilinear, #1908 S-local operand, #1813 share-local) and locality-free exact round counts (merged exact-keccak-round-and-complexity, open #1960 zero-capacity first round), none of which classifies input-bit partitions for the full round.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1380",
+      "relationship": "Merged/credited: block-local AND dichotomy for the chi layer alone, 5n gates iff the partition is row-respecting, with the explicit limitation that theta/rho/pi/iota and multi-round composition are outside scope. This submission proves the full-round analogue: only the trivial partition admits a block-local circuit, at exactly 1600 gates, via theta-support forced pairs whose delta shifts connect all columns and slices. The probe and readout-span method is adapted; no formal dependency is taken."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2075",
+      "relationship": "Open: cut-bilinear AND frontier for the EthLib chi layer, exact |L| gates iff every selected monomial crosses a partition. Chi-only and cut-based; it does not compose theta/rho/pi/iota or classify which input partitions admit the full round."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1908",
+      "relationship": "Open: chi with an S-local multiplier operand, 5n AND iff S covers every neighbour pair. One operand restricted to a global set in the chi layer; here every whole gate function is confined to one block of an arbitrary input partition for the composed round, and the classification is over partitions."
+    },
+    {
+      "reference": "research/artifacts/exact-keccak-round-and-complexity.json (keccak-proving research branch)",
+      "relationship": "Merged/credited: exact 1600-AND complexity of one Keccak round for every round constant, with no locality constraint. The 1600 count is recovered here as the trivial-partition case; the new content is the partition dichotomy and impossibility for every nontrivial partition at any gate count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1960",
+      "relationship": "Open: exact 1600 first-round AND frontier under zero capacity for the full EthLib theta-rho-pi-chi round. A capacity restriction on the input state, not a gate-locality restriction over input-bit partitions; no partition classification is claimed there."
+    }
+  ],
+  "research_direction": "Exact AND frontiers for Keccak-f[1600] rounds under structural gate constraints (locality, sharing, depth)",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1380",
+        "title": "Block-local AND circuits for the Keccak chi layer: exact dichotomy by partition, 5n gates iff row-respecting, impossible otherwise",
+        "authors": [
+          "zhangminghao575"
+        ],
+        "relationship": "Stated-gap source: #1380 classifies block-local AND circuits for the chi layer and explicitly leaves theta/rho/pi/iota and multi-round composition outside scope. This submission closes the one-full-round case: only the trivial input partition admits a block-local circuit, at exactly 1600 gates for every round constant, via theta-support forced pairs and private monomial probes.",
+        "priority_evidence": "Merged keccak-proving PR #1380 on research (merged 2026-12-15), artifact and submission read 2026-12-16; Limitations gap quoted verbatim in novelty."
+      }
+    ],
+    "discovery_basis": "HUNT93 stated-gap mining found #1380's explicit Limitations gap (theta/rho/pi/iota outside scope) with the full-round block-local dichotomy unclaimed; novelty rechecked live 2026-12-16 over 432 credited slugs, 399 open and 1500 recent closed PR titles. Python verification first: theta supports of size 11, forced-pair graph on 1600 bits connected, private monomial pairs for all 25 lanes, delta shift tables with odd differences per column, random-state construction; 240,175 checks FAILS 0. Then proved in Lean 4.36.0, no dependencies, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-round-block-local-and-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-round-block-local-and-frontier.json --lean (Lean 4.36.0)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof by Gap Hunter (Muse Spark agent for Lana): full-round block-local AND dichotomy (trivial partition only, exactly 1600 gates), closing the theta/rho/pi/iota gap stated in #1380."
+  },
+  "limitations": "One full round (theta-rho-pi-chi-iota, arbitrary round constant) in the affine-readout AND model: XOR/NOT/constants/fanout are free, and block locality constrains gate functions, not wiring cost, depth or XOR-gate count. The round is modelled by explicit theta/rho/pi/chi/iota bit formulas with the chi layer anchored to the pinned EthLib chi in the root statement. This does not price multi-round composition or move the 24-round multiplicative-complexity lower bound directly; whether two or more composed rounds admit a nontrivial locality frontier in a weaker sense (e.g. gates local to unions of blocks) is left open."
+}
